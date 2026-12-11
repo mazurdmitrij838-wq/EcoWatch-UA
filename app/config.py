@@ -37,6 +37,11 @@ class Settings:
     conflict_enabled: bool
     telegram_channels: str
     fast_interval_minutes: int
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_subject: str = "mailto:admin@example.org"
+    twa_package: str = ""
+    twa_sha256: str = ""
     default_stations: list[tuple[str, float, float]] = field(default_factory=lambda: list(DEFAULT_STATIONS))
 
 
@@ -62,6 +67,13 @@ def load_settings() -> Settings:
         telegram_channels=os.getenv("TELEGRAM_CHANNELS", ""),
         # Як часто перевіряти тривоги й Telegram (хв)
         fast_interval_minutes=int(os.getenv("FAST_INTERVAL_MINUTES", "10")),
+        # Push-сповіщення (Web Push). Ключі генерує tools/gen_vapid.py. Порожньо = push вимкнено.
+        vapid_public_key=os.getenv("VAPID_PUBLIC_KEY", ""),
+        vapid_private_key=os.getenv("VAPID_PRIVATE_KEY", ""),
+        vapid_subject=os.getenv("VAPID_SUBJECT", "mailto:admin@example.org"),
+        # Android-додаток (TWA): назва пакета й SHA-256 відбитки ключа підпису (через кому)
+        twa_package=os.getenv("TWA_PACKAGE", ""),
+        twa_sha256=os.getenv("TWA_SHA256", ""),
     )
 
 

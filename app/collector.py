@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from . import conflict
 from . import news as news_mod
-from . import risk
+from . import push, risk
 from .analysis import evaluate_station
 from .config import settings
 from .models import AirAlertEvent, FireHotspot, FrontLine, Measurement, NewsEvent, Station
@@ -225,8 +225,18 @@ def update_risk(db: Session, source: DataSource, force_weather: bool = False) ->
     except Exception:
         db.rollback()
         log.exception("Помилка оновлення погоди для сітки")
-    cells = risk.update_levels(db, region)
-    return len(risk.zone_alerts(db, region, cells))
+    return raise_zone_alerts(db, region, risk.update_levels(db, region))
+
+
+def raise_zone_alerts(db: Session, region, cells) -> int:
+    """Регіональні сповіщення про зони ризику + push на телефони підписників поруч."""
+    alerts = risk.zone_alerts(db, region, cells)
+    try:
+        push.notify_zone_alerts(db, region, cells, alerts)
+    except Exception:
+        db.rollback()
+        log.exception("Помилка push-сповіщень про зони ризику")
+    return len(alerts)
 
 
 def collect_all(

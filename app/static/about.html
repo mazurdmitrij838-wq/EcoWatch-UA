@@ -3,6 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f7a55">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
   <title>EcoWatch UA — How it works</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
@@ -319,5 +323,6 @@
     Common.onLangChange.push(renderSources);
     setInterval(loadSources, 5 * 60 * 1000);
   </script>
+  <script src="/static/pwa.js"></script>
 </body>
 </html>

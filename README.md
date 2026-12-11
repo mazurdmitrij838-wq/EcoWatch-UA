@@ -75,6 +75,33 @@ level = fire-danger class (today)
 ⚠ Under martial law, civilian drone flights in Ukraine are restricted. The platform states that flights are allowed
 only after coordinator approval, in coordination with the State Emergency Service (101), and only for legally permitted pilots.
 
+## Mobile app (Android) and push notifications
+
+EcoWatch UA is a Progressive Web App: one code base serves the website and the phone app.
+
+- **Install:** open https://eco.shukach.pro in Chrome on Android and tap *Install app* (📲). The app gets its own icon,
+  opens full-screen and shows the last loaded data when the phone is offline.
+- **Push notifications (🔔):** choose *near my location* (GPS + radius) or the *whole monitored area*, and level IV+ or V only.
+  The server sends a push when a new level IV–V zone alert appears near that place. Drone owners registered on the same
+  phone also get **new missions inside their help radius** and the **coordinator's decision** on their flight.
+- **APK for Google Play / direct install:** the PWA is wrapped as a Trusted Web Activity (see below).
+
+How it works: `app/static/manifest.webmanifest` (name, icons, colours), `app/static/sw.js` (offline cache, push display,
+click opens the right map point or mission), `app/static/pwa.js` (install button, notification settings),
+`app/push.py` + `app/api_push.py` (subscriptions and Web Push with VAPID keys; expired subscriptions are deleted automatically).
+
+Server setup: `python tools/gen_vapid.py >> .env` (the private key is a secret), restart the service.
+
+### Building the Android APK
+
+1. Go to https://www.pwabuilder.com, enter `https://eco.shukach.pro`, choose **Android → Generate package**
+   (package id e.g. `pro.shukach.eco`). You get a signed `.apk` (for phones), an `.aab` (for Google Play),
+   a **signing key** (keep it safe — it is needed for every update) and `assetlinks.json`.
+2. Put the package id and the SHA-256 fingerprint from that file into the server `.env`:
+   `TWA_PACKAGE=pro.shukach.eco` and `TWA_SHA256=AB:CD:…`, restart. The server then serves
+   `/.well-known/assetlinks.json`, and the app opens without the browser address bar.
+3. Install the `.apk` on a phone (allow *install from unknown sources*) or upload the `.aab` to Google Play Console.
+
 ## Architecture
 
 | Module | Purpose |
@@ -86,7 +113,8 @@ only after coordinator approval, in coordination with the State Emergency Servic
 | `app/risk.py` | zone risk levels, region alerts |
 | `app/drones.py`, `app/api_drones.py` | volunteers, missions, drone updates, flight safety |
 | `app/analysis.py`, `app/collector.py` | stations, anomalies, trends, hourly collection |
-| `app/static/` | web pages: risk map, drones, stations, project map (Leaflet, Chart.js) |
+| `app/push.py`, `app/api_push.py` | push notifications: subscriptions, risk near you, missions for drone owners |
+| `app/static/` | web pages: risk map, drones, stations, project map (Leaflet, Chart.js); PWA: manifest, service worker, `pwa.js` |
 
 **Stack:**
 - Python 3.10+, FastAPI, SQLAlchemy 2, PostgreSQL, Shapely, pyproj, httpx, PyMySQL;
@@ -110,9 +138,10 @@ Media monitoring needs read-only access to a Shukach database (`SHUKACH_DB_URL`)
 
 ## Tests
 
-`python -m pytest`: 29 tests covering the Nesterov index, heatwaves, the risk formula, borders and the 50-km zone,
-news classification and geolocation, FIRMS parsing, the full mission flow (offer → approval → flight → completion)
-and privacy rules. The tests use simulated data and need no internet.
+`python -m pytest`: 38 tests covering the Nesterov index, heatwaves, the risk formula, borders and the 50-km zone,
+news classification and geolocation, FIRMS parsing, the full mission flow (offer → approval → flight → completion),
+privacy rules, push notifications (only subscribers near a high-risk zone are notified; volunteers get missions in
+their radius) and the PWA files. The tests use simulated data and need no internet.
 
 ## AI usage
 
@@ -131,7 +160,7 @@ and privacy rules. The tests use simulated data and need no internet.
 
 - Air-quality data and grid weather are model data (CAMS, Open-Meteo). Ground sensors could be added.
 - The Nesterov index ignores wind and vegetation. Next steps: the Canadian Fire Weather Index and NDVI or burned areas from Sentinel-2.
-- Notifications through Telegram for volunteers and communities.
+- Notifications through Telegram for volunteers and communities (push notifications to phones already work).
 - Live telemetry straight from drone SDKs. The API endpoint `POST /api/missions/{id}/updates` is ready for it.
 
 ## Data sources and licences

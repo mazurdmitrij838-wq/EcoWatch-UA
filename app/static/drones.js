@@ -202,6 +202,8 @@ async function loadMe() {
   $("#profileInfo").innerHTML = `<b>${esc(m.name)}</b> · ${esc(m.drone_model)}<br>
     ${m.capabilities.map((c) => esc(t("cap_" + c))).join(", ")}<br>
     ${esc(t("fFlight"))}: ${m.flight_time_min} · ${esc(t("fWind"))}: ${m.max_wind_ms} · ${esc(t("fRadius"))}: ${m.radius_km}`;
+  // Телефон уже підписаний на сповіщення → прив'язати до профілю, щоб приходили місії поруч
+  if (typeof Pwa !== "undefined") Pwa.resync();
   await loadEvents();
 }
 

@@ -226,3 +226,41 @@ details summary { cursor: pointer; }
   .grid { grid-template-columns: 1fr; }
   .station-form { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- мобільний додаток (PWA) */
+.pwa-actions { display: flex; gap: .35rem; align-items: center; }
+#pwaBellBtn { font-size: 1.05rem; line-height: 1; padding: .3rem .5rem; }
+#pwaBellBtn.on { background: #e6f2ec; border-color: var(--accent); }
+.push-dialog { border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; max-width: 440px; width: calc(100% - 2rem); color: var(--text); }
+.push-dialog::backdrop { background: rgba(20, 30, 25, .45); }
+.push-dialog h2 { margin-bottom: .4rem; }
+.push-dialog fieldset { border: 1px solid var(--border); border-radius: 8px; display: grid; gap: .35rem; }
+.push-state { padding: .45rem .7rem; border-radius: 8px; background: #f1f3f2; margin: .4rem 0; }
+.push-state.on { background: #e6f2ec; color: var(--accent); }
+.push-msg:empty { display: none; }
+.push-msg { color: var(--critical); }
+.push-buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.offline { max-width: 520px; margin: 12vh auto; padding: 0 1.25rem; text-align: center; }
+.offline img { border-radius: 22px; }
+@media (display-mode: standalone) { body { overscroll-behavior-y: contain; } }
+
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; gap: .4rem .6rem; padding: .5rem .75rem; padding-top: max(.5rem, env(safe-area-inset-top)); }
+  .topbar .brand { font-size: 1.05rem; }
+  .topbar nav { order: 5; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -.25rem; }
+  .topbar nav::-webkit-scrollbar { display: none; }
+  .topbar nav a { white-space: nowrap; padding: .45rem .65rem; }
+  .pwa-actions { margin-left: auto; }
+  #pwaInstallBtn span { display: none; }
+  .strip { padding: .6rem .75rem 0; gap: .4rem; }
+  .stat { min-width: 0; flex: 1 1 45%; }
+  #riskMap { height: 62vh; }
+  .map-layout, .two-col, .grid { grid-template-columns: minmax(0, 1fr); }
+  .map-tools { flex-wrap: wrap; gap: .4rem; }
+  .map-tools .controls { flex-wrap: wrap; }
+  .side, .card { min-width: 0; }
+  .card { padding: .8rem; }
+  .grid, .map-layout { padding: .6rem; gap: .6rem; }
+  button, select, input { min-height: 40px; }
+  button.ghost { min-height: 36px; }
+}

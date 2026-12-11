@@ -76,6 +76,9 @@ const state = { cells: [], region: null, layers: {}, baseLayers: {}, control: nu
 // ------------------------------------------------------------------ карта та шари
 
 const map = L.map("riskMap", { zoomSnap: 0.5 }).setView([48.6, 31.5], 6);
+// Перехід із push-сповіщення: /?lat=..&lon=.. — одразу показати зону ризику
+const focus = new URLSearchParams(location.search);
+if (focus.has("lat") && focus.has("lon")) map.setView([Number(focus.get("lat")), Number(focus.get("lon"))], 8);
 
 function yesterdayIso() {
   return new Date(Date.now() - 864e5).toISOString().slice(0, 10);
@@ -117,7 +120,7 @@ function rebuildControl() {
       [t("layerConflict")]: state.layers.conflict,
       [t("layerBorders")]: state.layers.borders,
     },
-    { collapsed: false }
+    { collapsed: window.innerWidth < 700 }  // на телефоні — згорнуто, щоб не закривати карту
   ).addTo(map);
 }
 

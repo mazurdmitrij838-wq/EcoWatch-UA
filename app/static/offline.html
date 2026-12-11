@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f7a55">
+  <title>EcoWatch UA — offline</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="app">
+  <main class="offline">
+    <img src="/static/icons/icon-192.png" width="96" height="96" alt="">
+    <h1>Немає з'єднання з інтернетом</h1>
+    <p class="muted">Карта ризику оновлюється онлайн. Щойно зв'язок повернеться, сторінка відкриється знову.</p>
+    <p class="muted small">No internet connection. The page will reload when you are back online.</p>
+    <button onclick="location.reload()">Спробувати ще раз / Retry</button>
+  </main>
+  <script>window.addEventListener("online", () => location.reload());</script>
+</body>
+</html>

@@ -3,6 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f7a55">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
   <title>EcoWatch UA — Drone volunteers</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -64,6 +68,7 @@
         <label class="inline"><input type="checkbox" id="availableToggle"> <span data-i18n="available"></span></label>
       </div>
       <div id="profileInfo" class="small"></div>
+      <p><button type="button" class="ghost" id="pushMeBtn">🔔 <span data-i18n="pushMissions"></span></button></p>
       <div class="row-between small">
         <button class="ghost" id="loginOtherBtn" data-i18n="useOtherToken"></button>
         <button class="ghost danger" id="deleteMeBtn" data-i18n="deleteMe"></button>
@@ -152,5 +157,6 @@
 
   <script src="/static/common.js"></script>
   <script src="/static/drones.js"></script>
+  <script src="/static/pwa.js"></script>
 </body>
 </html>

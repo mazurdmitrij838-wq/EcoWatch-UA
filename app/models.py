@@ -203,6 +203,31 @@ class DroneUpdate(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
 
 
+class PushSubscription(Base):
+    """Телефон/браузер, підписаний на push-сповіщення.
+
+    lat/lon порожні = сповіщення по всій зоні моніторингу. volunteer_id — якщо підписався власник дрона
+    (тоді ще й сповіщення про нові місії поруч і рішення координатора).
+    """
+
+    __tablename__ = "push_subscriptions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    endpoint: Mapped[str] = mapped_column(String(600), unique=True)
+    p256dh: Mapped[str] = mapped_column(String(200))
+    auth: Mapped[str] = mapped_column(String(64))
+    lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lon: Mapped[float | None] = mapped_column(Float, nullable=True)
+    radius_km: Mapped[float] = mapped_column(Float, default=50)
+    min_level: Mapped[int] = mapped_column(Integer, default=4)
+    lang: Mapped[str] = mapped_column(String(2), default="uk")
+    volunteer_id: Mapped[int | None] = mapped_column(
+        ForeignKey("volunteers.id", ondelete="SET NULL"), index=True, nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    last_sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
 class AirAlertEvent(Base):
     """Повітряна тривога в області: початок і кінець (ended_at = None, поки триває)."""
 

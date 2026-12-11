@@ -16,8 +16,9 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import analysis, api_drones, api_risk, conflict, risk
-from .collector import ConflictSources, collect_all, collect_conflict, collect_station, update_risk
+from . import analysis, api_drones, api_push, api_risk, conflict, risk
+from .collector import (ConflictSources, collect_all, collect_conflict, collect_station, raise_zone_alerts,
+                        update_risk)
 from .news import ShukachNewsSource
 from .config import settings
 from .db import SessionLocal, get_db, init_db
@@ -88,7 +89,7 @@ def run_fast_collection(app: FastAPI) -> None:
     with SessionLocal() as db:
         collect_conflict(db, app.state.conflict_sources)
         region = get_region()
-        risk.zone_alerts(db, region, risk.update_levels(db, region))
+        raise_zone_alerts(db, region, risk.update_levels(db, region))
 
 
 def make_conflict_sources() -> ConflictSources | None:
@@ -137,6 +138,7 @@ app = FastAPI(
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.include_router(api_risk.router)
 app.include_router(api_drones.router)
+app.include_router(api_push.router)
 
 
 def _get_station(db: Session, station_id: int) -> Station:
@@ -171,6 +173,38 @@ def drones_page():
 @app.get("/about", include_in_schema=False)
 def about_page():
     return FileResponse(STATIC_DIR / "about.html")
+
+
+# ------------------------------------------------------------------ мобільний додаток (PWA / Android)
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def manifest():
+    return FileResponse(STATIC_DIR / "manifest.webmanifest", media_type="application/manifest+json")
+
+
+@app.get("/sw.js", include_in_schema=False)
+def service_worker():
+    # Service worker має лежати в корені сайту, щоб керувати всіма сторінками; не кешувати його самого.
+    return FileResponse(STATIC_DIR / "sw.js", media_type="text/javascript",
+                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
+
+@app.get("/offline", include_in_schema=False)
+def offline_page():
+    return FileResponse(STATIC_DIR / "offline.html")
+
+
+@app.get("/.well-known/assetlinks.json", include_in_schema=False)
+def asset_links():
+    """Підтвердження для Android-додатка (TWA): тоді він відкривається без адресного рядка браузера."""
+    prints = [p.strip() for p in settings.twa_sha256.split(",") if p.strip()]
+    if not settings.twa_package or not prints:
+        return []
+    return [{
+        "relation": ["delegate_permission/common.handle_all_urls"],
+        "target": {"namespace": "android_app", "package_name": settings.twa_package,
+                   "sha256_cert_fingerprints": prints},
+    }]
 
 
 @app.get("/health")

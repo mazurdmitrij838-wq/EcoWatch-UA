@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import drones
+from . import drones, push
 from .analysis import haversine_km
 from .config import settings
 from .db import get_db
@@ -351,6 +351,7 @@ def coord_create_mission(payload: MissionIn, db: Session = Depends(get_db)):
                 lat=payload.lat, lon=payload.lon, note=payload.note)
     db.add(m)
     db.commit()
+    push.notify_new_mission(db, m)
     return {"id": m.id}
 
 
@@ -381,4 +382,5 @@ def coord_assignment(assignment_id: int, payload: AssignmentPatch, db: Session =
     db.add(DroneUpdate(mission_id=a.mission_id, volunteer_id=None, state="note",
                        note=f"[координатор] {v.name if v else '—'}: {verdict}"))
     db.commit()
+    push.notify_assignment(db, a)
     return {"id": a.id, "status": a.status}
