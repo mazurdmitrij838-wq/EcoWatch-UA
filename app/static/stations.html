@@ -1,0 +1,124 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoWatch UA — Extreme Heat &amp; Wildfire Monitor</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>EcoWatch UA · <a href="/" class="small">Risk map</a> · <a href="/drones" class="small">Drones</a> · <a href="/about" class="small">About</a></h1>
+      <p class="muted" data-i18n="subtitle"></p>
+    </div>
+    <div class="header-actions">
+      <span id="status" class="muted"></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" class="ghost" data-lang="en">EN</button>
+        <button type="button" class="ghost" data-lang="uk">UA</button>
+      </div>
+      <button id="collectBtn" data-i18n="refresh"></button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card map-card">
+      <div class="row-between">
+        <h2 data-i18n="stationsMap"></h2>
+        <label class="small">
+          <span data-i18n="fireLayer"></span>
+          <select id="firesPeriod">
+            <option value="0">—</option>
+            <option value="24">24 h</option>
+            <option value="72" selected>72 h</option>
+            <option value="168">7 d</option>
+          </select>
+          <span id="firesCount" class="muted"></span>
+        </label>
+      </div>
+      <div id="map"></div>
+      <form id="stationForm" class="station-form">
+        <input name="name" required maxlength="120" data-i18n-placeholder="stationName">
+        <input name="latitude" type="number" step="any" min="-90" max="90" required data-i18n-placeholder="lat">
+        <input name="longitude" type="number" step="any" min="-180" max="180" required data-i18n-placeholder="lon">
+        <button type="submit" data-i18n="add"></button>
+      </form>
+      <p class="muted small" data-i18n="mapHint"></p>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2 id="stationTitle"></h2>
+        <button id="deleteStationBtn" class="ghost danger" hidden data-i18n="delete"></button>
+      </div>
+      <div id="tiles" class="tiles"></div>
+    </section>
+
+    <section class="card wide">
+      <div class="row-between">
+        <div>
+          <h2 data-i18n="riskTitle"></h2>
+          <p class="muted small" data-i18n="riskHint"></p>
+        </div>
+        <div class="controls">
+          <select id="riskPreset">
+            <option value="recent" data-i18n="presetRecent"></option>
+            <option value="summer2025" data-i18n="presetSummer2025"></option>
+            <option value="summer2024" data-i18n="presetSummer2024"></option>
+            <option value="custom" data-i18n="presetCustom"></option>
+          </select>
+          <input type="date" id="riskStart">
+          <input type="date" id="riskEnd">
+          <button id="riskBtn" data-i18n="analyze"></button>
+        </div>
+      </div>
+      <div id="riskSummary" class="chips"></div>
+      <div class="chart-wrap"><canvas id="riskChart"></canvas></div>
+      <div class="legend small">
+        <span><i class="sw c1"></i>I</span><span><i class="sw c2"></i>II</span><span><i class="sw c3"></i>III</span>
+        <span><i class="sw c4"></i>IV</span><span><i class="sw c5"></i>V</span>
+        <span class="muted" data-i18n="classLegend"></span>
+      </div>
+    </section>
+
+    <section class="card wide">
+      <div class="row-between">
+        <h2 data-i18n="seriesTitle"></h2>
+        <div class="controls">
+          <select id="paramSelect"></select>
+          <select id="periodSelect">
+            <option value="24" data-i18n="p24"></option>
+            <option value="168" selected data-i18n="p7"></option>
+            <option value="336" data-i18n="p14"></option>
+            <option value="720" data-i18n="p30"></option>
+          </select>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="chart"></canvas></div>
+      <div id="trend" class="trend"></div>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2 data-i18n="alerts"></h2>
+        <label class="small"><input type="checkbox" id="showAck"> <span data-i18n="showAck"></span></label>
+      </div>
+      <div class="table-scroll"><table id="alertsTable"></table></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="changesTitle"></h2>
+      <p class="muted small" data-i18n="changesHint"></p>
+      <div class="table-scroll"><table id="changesTable"></table></div>
+    </section>
+  </main>
+
+  <footer class="muted small" data-i18n="footer"></footer>
+
+  <script src="/static/stations.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoWatch UA — Drone volunteers</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="app">
+  <main class="grid">
+    <section class="card wide intro">
+      <h1 data-i18n="title"></h1>
+      <p data-i18n="intro"></p>
+      <div class="notice" data-i18n-html="safety"></div>
+    </section>
+
+    <!-- Реєстрація (якщо ще немає токена) -->
+    <section class="card wide" id="registerCard" hidden>
+      <h2 data-i18n="regTitle"></h2>
+      <div class="two-col">
+        <form id="regForm" class="form">
+          <label><span data-i18n="fName"></span><input name="name" required maxlength="80"></label>
+          <label><span data-i18n="fContact"></span><input name="contact" required maxlength="160"></label>
+          <label><span data-i18n="fModel"></span><input name="drone_model" required maxlength="80" placeholder="DJI Mavic 3T"></label>
+          <fieldset><legend data-i18n="fCaps"></legend>
+            <label class="inline"><input type="checkbox" name="cap" value="video" checked> <span data-i18n="cap_video"></span></label>
+            <label class="inline"><input type="checkbox" name="cap" value="thermal"> <span data-i18n="cap_thermal"></span></label>
+            <label class="inline"><input type="checkbox" name="cap" value="extinguish"> <span data-i18n="cap_extinguish"></span></label>
+            <label class="inline"><input type="checkbox" name="cap" value="delivery"> <span data-i18n="cap_delivery"></span></label>
+            <label class="inline"><input type="checkbox" name="cap" value="lighting"> <span data-i18n="cap_lighting"></span></label>
+          </fieldset>
+          <div class="row3">
+            <label><span data-i18n="fFlight"></span><input name="flight_time_min" type="number" min="1" max="600" value="30"></label>
+            <label><span data-i18n="fWind"></span><input name="max_wind_ms" type="number" min="1" max="40" step="0.5" value="12"></label>
+            <label><span data-i18n="fRadius"></span><input name="radius_km" type="number" min="1" max="150" value="25"></label>
+          </div>
+          <div class="row3">
+            <label><span data-i18n="fLat"></span><input name="latitude" type="number" step="any" required></label>
+            <label><span data-i18n="fLon"></span><input name="longitude" type="number" step="any" required></label>
+            <button type="button" class="ghost" id="geoBtn" data-i18n="useGps"></button>
+          </div>
+          <label class="inline"><input type="checkbox" name="has_permit"> <span data-i18n="fPermit"></span></label>
+          <label class="inline"><input type="checkbox" name="consent" required> <span data-i18n="fConsent"></span></label>
+          <button type="submit" data-i18n="register"></button>
+          <p class="muted small" data-i18n="privacy"></p>
+        </form>
+        <div><div id="regMap" class="mini-map"></div><p class="muted small" data-i18n="regMapHint"></p></div>
+      </div>
+    </section>
+
+    <!-- Токен після реєстрації -->
+    <section class="card wide notice-ok" id="tokenCard" hidden>
+      <h2 data-i18n="tokenTitle"></h2>
+      <p data-i18n="tokenText"></p>
+      <code id="tokenValue" class="token"></code>
+    </section>
+
+    <!-- Кабінет волонтера -->
+    <section class="card" id="profileCard" hidden>
+      <div class="row-between">
+        <h2 data-i18n="profileTitle"></h2>
+        <label class="inline"><input type="checkbox" id="availableToggle"> <span data-i18n="available"></span></label>
+      </div>
+      <div id="profileInfo" class="small"></div>
+      <div class="row-between small">
+        <button class="ghost" id="loginOtherBtn" data-i18n="useOtherToken"></button>
+        <button class="ghost danger" id="deleteMeBtn" data-i18n="deleteMe"></button>
+      </div>
+    </section>
+
+    <section class="card" id="loginCard" hidden>
+      <h2 data-i18n="loginTitle"></h2>
+      <form id="loginForm" class="form">
+        <input name="token" required data-i18n-placeholder="tokenPh">
+        <button type="submit" data-i18n="login"></button>
+      </form>
+    </section>
+
+    <section class="card wide" id="eventsCard" hidden>
+      <h2 data-i18n="eventsTitle"></h2>
+      <div class="two-col">
+        <div id="eventsMap" class="mini-map tall"></div>
+        <div class="table-scroll tall"><div id="eventsList" class="feed"></div></div>
+      </div>
+    </section>
+
+    <section class="card wide" id="myMissionsCard" hidden>
+      <h2 data-i18n="myMissions"></h2>
+      <div id="myMissions" class="feed"></div>
+    </section>
+
+    <!-- Дошка місії: моніторинг роботи дронів -->
+    <section class="card wide" id="boardCard" hidden>
+      <div class="row-between">
+        <h2 id="boardTitle"></h2>
+        <span id="boardStatus"></span>
+      </div>
+      <div id="boardNote" class="notice small" hidden></div>
+      <div class="two-col">
+        <div>
+          <div id="boardWeather" class="chips"></div>
+          <div id="boardMap" class="mini-map"></div>
+        </div>
+        <div>
+          <h3 data-i18n="participants"></h3>
+          <div class="table-scroll"><table id="participants"></table></div>
+          <div id="myControls" hidden>
+            <h3 data-i18n="myStatus"></h3>
+            <div class="state-buttons" id="stateButtons"></div>
+            <div class="row3">
+              <label><span data-i18n="battery"></span><input type="number" id="battery" min="0" max="100"></label>
+              <label><span data-i18n="altitude"></span><input type="number" id="altitude" min="0" max="5000"></label>
+              <label class="inline"><input type="checkbox" id="sendGps" checked> <span data-i18n="sendGps"></span></label>
+            </div>
+            <textarea id="noteText" rows="2" maxlength="1000" data-i18n-placeholder="notePh"></textarea>
+            <div class="row-between"><button id="sendNote" class="ghost" data-i18n="sendNote"></button><button id="withdrawBtn" class="ghost danger" data-i18n="withdraw"></button></div>
+            <p id="approvalHint" class="muted small"></p>
+          </div>
+        </div>
+      </div>
+      <h3 data-i18n="timeline"></h3>
+      <div id="timeline" class="feed"></div>
+    </section>
+
+    <!-- Координатор -->
+    <section class="card wide" id="coordCard">
+      <details id="coordDetails">
+        <summary><b data-i18n="coordTitle"></b> <span class="muted small" data-i18n="coordHint"></span></summary>
+        <form id="coordLogin" class="form inline-form">
+          <input name="key" type="password" data-i18n-placeholder="adminKeyPh">
+          <button type="submit" data-i18n="login"></button>
+        </form>
+        <div id="coordPanel" hidden>
+          <h3 data-i18n="coordMissions"></h3>
+          <div id="coordMissions" class="feed"></div>
+          <h3 data-i18n="coordNew"></h3>
+          <form id="coordNewMission" class="form inline-form">
+            <input name="title" required data-i18n-placeholder="missionTitlePh">
+            <input name="lat" type="number" step="any" required data-i18n-placeholder="fLat">
+            <input name="lon" type="number" step="any" required data-i18n-placeholder="fLon">
+            <select name="kind"><option value="monitoring" data-i18n="kind_monitoring"></option><option value="extinguish" data-i18n="kind_extinguish"></option></select>
+            <button type="submit" data-i18n="create"></button>
+          </form>
+          <h3 data-i18n="coordVolunteers"></h3>
+          <div class="table-scroll"><table id="coordVolunteers"></table></div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/drones.js"></script>
+</body>
+</html>

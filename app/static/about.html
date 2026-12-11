@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoWatch UA — How it works</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="app">
+  <main class="grid">
+    <section class="card wide intro">
+      <h1 data-i18n="aTitle"></h1>
+      <p data-i18n="aIntro"></p>
+    </section>
+
+    <section class="card wide">
+      <h2 data-i18n="mapTitle"></h2>
+
+      <div class="blocks">
+        <div class="block b-sat">
+          <span class="tag" data-i18n="tagInput"></span>
+          <h3>🛰️ <span data-i18n="satTitle"></span></h3>
+          <ul data-i18n-html="satList"></ul>
+        </div>
+        <div class="block b-temp">
+          <span class="tag" data-i18n="tagInput"></span>
+          <h3>🌡️ <span data-i18n="tempTitle"></span></h3>
+          <ul data-i18n-html="tempList"></ul>
+        </div>
+        <div class="block b-news">
+          <span class="tag" data-i18n="tagInput"></span>
+          <h3>📰 <span data-i18n="newsTitle"></span></h3>
+          <ul data-i18n-html="newsList"></ul>
+        </div>
+      </div>
+      <div class="blocks" style="margin-top:1rem; grid-template-columns: repeat(2, minmax(0, 1fr))">
+        <div class="block b-war">
+          <span class="tag" data-i18n="tagInput"></span>
+          <h3>💥 <span data-i18n="warTitle"></span></h3>
+          <ul data-i18n-html="warList"></ul>
+        </div>
+        <div class="block">
+          <span class="tag" data-i18n="tagInput"></span>
+          <h3>🧩 <span data-i18n="otherTitle"></span></h3>
+          <ul data-i18n-html="otherList"></ul>
+        </div>
+      </div>
+
+      <div class="flow-arrow">⬇</div>
+
+      <div class="block b-core">
+        <span class="tag" data-i18n="tagCore"></span>
+        <h3>🧠 <span data-i18n="coreTitle"></span></h3>
+        <ul data-i18n-html="coreList"></ul>
+      </div>
+
+      <div class="flow-arrow">⬇</div>
+
+      <div class="blocks">
+        <div class="block b-out">
+          <span class="tag" data-i18n="tagOutput"></span>
+          <h3>🗺️ <span data-i18n="outMapTitle"></span></h3>
+          <ul data-i18n-html="outMapList"></ul>
+        </div>
+        <div class="block b-out">
+          <span class="tag" data-i18n="tagOutput"></span>
+          <h3>🔔 <span data-i18n="outAlertTitle"></span></h3>
+          <ul data-i18n-html="outAlertList"></ul>
+        </div>
+        <div class="block b-drone">
+          <span class="tag" data-i18n="tagOutput"></span>
+          <h3>🚁 <span data-i18n="droneTitle"></span></h3>
+          <ul data-i18n-html="droneList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card wide" id="sources">
+      <h2 data-i18n="srcTitle"></h2>
+      <p class="muted" data-i18n="srcIntro"></p>
+      <div class="src-summary" id="src-summary"></div>
+      <div class="table-wrap">
+        <table class="src-table">
+          <thead><tr>
+            <th data-i18n="srcColName"></th>
+            <th data-i18n="srcColWhat"></th>
+            <th data-i18n="srcColAccess"></th>
+            <th data-i18n="srcColFreq"></th>
+            <th data-i18n="srcColUse"></th>
+            <th data-i18n="srcColStatus"></th>
+          </tr></thead>
+          <tbody id="src-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card wide">
+      <h2 data-i18n="missionTitle"></h2>
+      <ol data-i18n-html="missionSteps"></ol>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="formulaTitle"></h2>
+      <div data-i18n-html="formulaBody"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="techTitle"></h2>
+      <div data-i18n-html="techBody"></div>
+    </section>
+  </main>
+  <script src="/static/common.js"></script>
+  <script>
+    addI18n({
+      en: {
+        aTitle: "How EcoWatch UA works",
+        aIntro: "EcoWatch UA combines independent sources — satellites, weather/temperature data, the media and operational war-time channels — to find wildfire risk zones in Ukraine and within 50 km of its borders, warns about them and connects volunteers who own drones with the places where help is needed.",
+        mapTitle: "Project map",
+        tagInput: "data source", tagCore: "analysis", tagOutput: "result",
+        satTitle: "Satellite monitoring",
+        satList: "<li>NASA FIRMS active fires: VIIRS (NOAA-20, NOAA-21) and MODIS, several passes per day, fire power in MW</li><li>Daily satellite images NASA GIBS (MODIS Terra, VIIRS) and high-resolution Esri imagery on the map</li><li>Hotspots inside each 0.5° zone for the last 48 h</li>",
+        tempTitle: "Temperature & weather dynamics",
+        tempList: "<li>Open-Meteo: max/min temperature, dew point, rain for 408 zones — 30 days of history + 7-day forecast</li><li>ERA5 archive since 1940 for any past period</li><li>Heatwaves (≥3 days ≥30 °C), extreme days (≥35 °C), tropical nights, feels-like temperature</li>",
+        newsTitle: "Media monitoring — Shukach",
+        newsList: "<li>Shukach collects news from thousands of Ukrainian media sites</li><li>Full-text search (Sphinx) for fire-related news every hour</li><li>Classification: ecosystem fire (forest, grass, reeds, peat, fields) or fire after an attack</li><li>Geolocation by town/region names (GeoNames) and the media outlet's region</li>",
+        warTitle: "Fires from shelling (operational)",
+        warList: "<li>Official Telegram channels: State Emergency Service, Air Force, regional military administrations — every 10 min</li><li>Air-raid alerts by region; ≥ 6 h of alerts in 24 h = intense attacks</li><li>Front line from DeepStateMap; satellite fires within 10 km of it = likely combat-related</li><li>News about fires after missile and drone strikes (Shukach)</li>",
+        otherTitle: "Other data",
+        otherList: "<li>Air quality CAMS (PM2.5 smoke, NO₂, O₃…) vs WHO guidelines</li><li>Borders of Ukraine, its regions and neighbours — geoBoundaries; 50-km zone calculated in a metric projection</li><li>Monitoring stations with hourly measurements, anomalies and trends</li>",
+        coreTitle: "Risk analysis core",
+        coreList: "<li>Grid of 408 zones (0.5° × 0.5°): Ukraine + 50 km of Poland, Slovakia, Hungary, Romania, Moldova, Belarus, Russia</li><li>Nesterov fire-danger index → class I–V for today and the 7-day forecast</li><li>Combined risk level 1–5 = weather class + heatwave + satellite fires + ecosystem-fire reports + shelling</li><li>Duplicate-free alerts per region; full history in PostgreSQL</li>",
+        outMapTitle: "Risk map",
+        outMapList: "<li>Coloured risk zones, fires, news and drones on one map</li><li>Satellite image of any day</li><li>Regions ranked by risk; 7-day forecast</li>",
+        outAlertTitle: "Alerts",
+        outAlertList: "<li>Region alerts when zones reach level IV–V</li><li>Fire danger, heatwave, fire near a station</li><li>Open REST API for other systems</li>",
+        droneTitle: "Drone volunteer platform",
+        droneList: "<li>Citizens register their drones: thermal camera, firefighting, delivery…</li><li>See fires and high-risk zones within their radius; offer help in one click</li><li>Mission board: drone status, battery, position, wind and flight safety</li><li>Coordinator approves flights; contacts stay private</li>",
+        missionTitle: "Mission life cycle (drone monitoring)",
+        missionSteps: "<li><b>Detection</b> — a satellite hotspot, a high-risk zone or a news report appears near a volunteer.</li><li><b>Offer</b> — the volunteer presses “I can help” (monitoring or firefighting); a mission is created.</li><li><b>Approval</b> — a coordinator (State Emergency Service / community) checks the request and approves the flight. Without approval flight states are blocked.</li><li><b>Operation</b> — the pilot reports “en route → in flight → on site → returning → landed”, battery, position and observations. Everyone sees live status, wind and gusts against each drone's limit (OK / caution / NO FLY).</li><li><b>Completion</b> — the coordinator closes the mission; the log stays for analysis.</li>",
+        formulaTitle: "Risk formula",
+        formulaBody: "<p><b>Nesterov index</b> G = Σ T·(T − Td) over days without rain (≥ 3 mm resets it).<br>Classes: I ≤ 300 · II ≤ 1000 · III ≤ 4000 · IV ≤ 10000 · V &gt; 10000.</p><p><b>Risk level</b> = class + 1 (heatwave) + 1…2 (satellite hotspots: ≥1 / ≥5 in 48 h) + 1 (ecosystem-fire reports in 72 h) + 1 (shelling: a fire after an attack in 72 h, a satellite fire within 10 km of the front line in 48 h, or ≥ 6 h of air-raid alerts in the region in 24 h), limited to 1–5.</p>",
+        techTitle: "Technologies",
+        techBody: "<p>Python, FastAPI, SQLAlchemy, PostgreSQL, Shapely/pyproj (geometry), httpx; Leaflet and Chart.js on the web. Runs on a Linux server (systemd + Apache + HTTPS), collects data every hour, weather for the grid every 12 h. Covered by automated tests.</p>",
+      },
+      uk: {
+        aTitle: "Як працює EcoWatch UA",
+        aIntro: "EcoWatch UA поєднує незалежні джерела — супутники, дані про температуру й погоду, ЗМІ та оперативні канали воєнного часу, — щоб знаходити зони ризику пожеж в Україні та в межах 50 км від її кордонів, попереджати про них і з'єднувати волонтерів із дронами з місцями, де потрібна допомога.",
+        mapTitle: "Карта проєкту",
+        tagInput: "джерело даних", tagCore: "аналіз", tagOutput: "результат",
+        satTitle: "Супутниковий моніторинг",
+        satList: "<li>Активні пожежі NASA FIRMS: VIIRS (NOAA-20, NOAA-21) і MODIS, кілька прольотів на добу, потужність вогню в МВт</li><li>Щоденні супутникові знімки NASA GIBS (MODIS Terra, VIIRS) і детальні знімки Esri на карті</li><li>Осередки в кожній зоні 0,5° за останні 48 год</li>",
+        tempTitle: "Динаміка температури й погоди",
+        tempList: "<li>Open-Meteo: макс./мін. температура, точка роси, опади для 408 зон — 30 днів історії + прогноз на 7 діб</li><li>Архів ERA5 з 1940 року для будь-якого минулого періоду</li><li>Хвилі спеки (≥3 дні ≥30 °C), дні сильної спеки (≥35 °C), тропічні ночі, відчутна температура</li>",
+        newsTitle: "Моніторинг ЗМІ — «Шукач»",
+        newsList: "<li>«Шукач» збирає новини з тисяч українських медіа</li><li>Щогодинний повнотекстовий пошук (Sphinx) новин про пожежі</li><li>Класифікація: пожежа в екосистемі (ліс, трава, очерет, торф, поле) або пожежа після обстрілу</li><li>Геоприв'язка за назвами населених пунктів/областей (GeoNames) і регіоном видання</li>",
+        warTitle: "Пожежі від обстрілів (оперативно)",
+        warList: "<li>Офіційні Telegram-канали: ДСНС, Повітряні сили, обласні військові адміністрації — кожні 10 хв</li><li>Повітряні тривоги по областях; ≥ 6 год тривог за добу = інтенсивні атаки</li><li>Лінія фронту з DeepStateMap; супутникові осередки ближче 10 км до неї = ймовірно від бойових дій</li><li>Новини про пожежі після ракетних і дронових ударів («Шукач»)</li>",
+        otherTitle: "Інші дані",
+        otherList: "<li>Якість повітря CAMS (дим PM2.5, NO₂, O₃…) порівняно з нормативами ВООЗ</li><li>Межі України, областей і сусідніх країн — geoBoundaries; 50-км зона розрахована в метричній проєкції</li><li>Станції моніторингу з погодинними вимірюваннями, аномаліями та трендами</li>",
+        coreTitle: "Ядро аналізу ризику",
+        coreList: "<li>Сітка з 408 зон (0,5° × 0,5°): Україна + 50 км Польщі, Словаччини, Угорщини, Румунії, Молдови, Білорусі, Росії</li><li>Індекс пожежної небезпеки Нестерова → клас I–V на сьогодні та прогноз на 7 діб</li><li>Підсумковий рівень ризику 1–5 = погодний клас + хвиля спеки + супутникові пожежі + повідомлення про пожежі в екосистемах + обстріли</li><li>Сповіщення по регіонах без дублікатів; уся історія в PostgreSQL</li>",
+        outMapTitle: "Карта ризиків",
+        outMapList: "<li>Кольорові зони ризику, пожежі, новини та дрони на одній карті</li><li>Супутниковий знімок за будь-який день</li><li>Рейтинг регіонів за ризиком; прогноз на 7 діб</li>",
+        outAlertTitle: "Сповіщення",
+        outAlertList: "<li>Сповіщення по регіону, коли зони досягають IV–V рівня</li><li>Пожежна небезпека, хвиля спеки, пожежа біля станції</li><li>Відкритий REST API для інших систем</li>",
+        droneTitle: "Майданчик дронів-волонтерів",
+        droneList: "<li>Громадяни реєструють дрони: тепловізор, гасіння, доставка…</li><li>Бачать пожежі й зони високого ризику у своєму радіусі; пропонують допомогу одним натисканням</li><li>Дошка місії: стан дронів, заряд, позиція, вітер і безпека польоту</li><li>Координатор підтверджує вильоти; контакти залишаються приватними</li>",
+        missionTitle: "Життєвий цикл місії (моніторинг роботи дронів)",
+        missionSteps: "<li><b>Виявлення</b> — поруч із волонтером з'являється супутниковий осередок, зона високого ризику або повідомлення ЗМІ.</li><li><b>Пропозиція</b> — волонтер натискає «Можу допомогти» (моніторинг або гасіння); створюється місія.</li><li><b>Підтвердження</b> — координатор (ДСНС / громада) перевіряє заявку й дозволяє виліт. Без підтвердження польотні статуси заблоковані.</li><li><b>Робота</b> — пілот повідомляє «в дорозі → у польоті → на місці → повертаюсь → приземлився», заряд, позицію та спостереження. Усі бачать стан у реальному часі, вітер і пориви порівняно з лімітом кожного дрона (норма / обережно / ПОЛІТ ЗАБОРОНЕНО).</li><li><b>Завершення</b> — координатор закриває місію; журнал зберігається для аналізу.</li>",
+        formulaTitle: "Формула ризику",
+        formulaBody: "<p><b>Індекс Нестерова</b> G = Σ T·(T − Td) за дні без дощу (≥ 3 мм скидає суму).<br>Класи: I ≤ 300 · II ≤ 1000 · III ≤ 4000 · IV ≤ 10000 · V &gt; 10000.</p><p><b>Рівень ризику</b> = клас + 1 (хвиля спеки) + 1…2 (супутникові осередки: ≥1 / ≥5 за 48 год) + 1 (повідомлення про пожежі в екосистемах за 72 год) + 1 (обстріли: пожежа після атаки за 72 год, супутниковий осередок ближче 10 км до лінії фронту за 48 год або ≥ 6 год повітряної тривоги в області за добу), у межах 1–5.</p>",
+        techTitle: "Технології",
+        techBody: "<p>Python, FastAPI, SQLAlchemy, PostgreSQL, Shapely/pyproj (геометрія), httpx; Leaflet і Chart.js у браузері. Працює на Linux-сервері (systemd + Apache + HTTPS), збирає дані щогодини, погоду для сітки — кожні 12 год. Код покрито автоматичними тестами.</p>",
+      },
+    });
+    addI18n({
+      en: {
+        srcTitle: "Databases and data sources",
+        srcIntro: "Every source the system uses for monitoring. The last column is live: it shows what is stored in our database right now.",
+        srcColName: "Source / database", srcColWhat: "What we take", srcColAccess: "Owner · access",
+        srcColFreq: "How often", srcColUse: "Used in", srcColStatus: "Status now",
+        stRecords: "records", stLast: "last", stOff: "not connected", stStatic: "static file", stBrowser: "loaded by the map in the browser", stOnRequest: "used when history is requested",
+        stZones: "zones", stWithWeather: "with weather", stPlaces: "places", stVolunteers: "volunteers", stMissions: "missions",
+        st48: "in 48 h", st72: "in 72 h", stChannels: "channels", stReports: "fire reports", stActiveAlerts: "regions under alert now", stPeriods: "alert periods", stFrontFires: "satellite fires near the front, 48 h", stUpdated: "updated", stRisk: "Risk levels recalculated",
+        sumSources: "sources", sumHot: "satellite fires, 48 h", sumNews: "fire news, 72 h", sumZones: "zones with weather", sumAlerts: "regions under air-raid alert",
+      },
+      uk: {
+        srcTitle: "Бази та джерела даних",
+        srcIntro: "Усі джерела, які система використовує для моніторингу. Остання колонка «жива»: вона показує, що зараз лежить у нашій базі.",
+        srcColName: "Джерело / база", srcColWhat: "Що беремо", srcColAccess: "Власник · доступ",
+        srcColFreq: "Як часто", srcColUse: "Де використовується", srcColStatus: "Стан зараз",
+        stRecords: "записів", stLast: "останнє", stOff: "не підключено", stStatic: "статичний файл", stBrowser: "карта завантажує в браузері", stOnRequest: "використовується за запитом історії",
+        stZones: "зон", stWithWeather: "з погодою", stPlaces: "населених пунктів", stVolunteers: "волонтерів", stMissions: "місій",
+        st48: "за 48 год", st72: "за 72 год", stChannels: "каналів", stReports: "повідомлень про пожежі", stActiveAlerts: "областей під тривогою зараз", stPeriods: "періодів тривог", stFrontFires: "супутникових пожеж біля фронту за 48 год", stUpdated: "оновлено", stRisk: "Рівні ризику перераховано",
+        sumSources: "джерел", sumHot: "супутникових пожеж за 48 год", sumNews: "новин про пожежі за 72 год", sumZones: "зон з погодою", sumAlerts: "областей під повітряною тривогою",
+      },
+    });
+
+    // Каталог джерел: [ключ стану, назва, {en, uk} для 4 колонок, посилання]
+    const SOURCES = [
+      { key: "firms", icon: "🛰️", name: "NASA FIRMS", url: "https://firms.modaps.eosdis.nasa.gov/",
+        en: ["Active fires from VIIRS (NOAA-20, NOAA-21) and MODIS: coordinates, time, fire power (MW), confidence", "NASA LANCE · open CSV (Europe, 7 days)", "every hour", "Satellite block, risk +1/+2, drone missions"],
+        uk: ["Активні пожежі з VIIRS (NOAA-20, NOAA-21) і MODIS: координати, час, потужність вогню (МВт), достовірність", "NASA LANCE · відкритий CSV (Європа, 7 днів)", "щогодини", "Супутниковий блок, ризик +1/+2, місії дронів"] },
+      { key: "gibs", icon: "🛰️", name: "NASA GIBS", url: "https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api",
+        en: ["Daily true-colour satellite images MODIS Terra and VIIRS NOAA-20", "NASA Earthdata · WMTS tiles", "daily", "Map layer “satellite image of the day”"],
+        uk: ["Щоденні знімки в природних кольорах MODIS Terra і VIIRS NOAA-20", "NASA Earthdata · тайли WMTS", "щодня", "Шар карти «знімок за день»"] },
+      { key: "esri", icon: "🗺️", name: "Esri World Imagery, OpenStreetMap", url: "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a4",
+        en: ["High-resolution satellite basemap and street map", "Esri, OSM contributors · map tiles", "—", "Map background"],
+        uk: ["Детальна супутникова підкладка й карта вулиць", "Esri, спільнота OSM · тайли карти", "—", "Підкладка карти"] },
+      { key: "grid_weather", icon: "🌡️", name: "Open-Meteo Forecast", url: "https://open-meteo.com/en/docs",
+        en: ["Max/min temperature, dew point, rain, wind and gusts for 408 zones: 30 days of history + 7-day forecast", "Open-Meteo (DWD, ECMWF, NOAA models) · free API", "every 12 h", "Nesterov index, heatwaves, flight safety"],
+        uk: ["Макс./мін. температура, точка роси, опади, вітер і пориви для 408 зон: 30 днів історії + прогноз на 7 діб", "Open-Meteo (моделі DWD, ECMWF, NOAA) · безкоштовний API", "кожні 12 год", "Індекс Нестерова, хвилі спеки, безпека польотів"] },
+      { key: "era5", icon: "📚", name: "ERA5 (Open-Meteo Historical)", url: "https://open-meteo.com/en/docs/historical-weather-api",
+        en: ["Weather archive since 1940 for any past period", "Copernicus / ECMWF via Open-Meteo · free API", "on request", "History of stations, trends"],
+        uk: ["Архів погоди з 1940 року за будь-який період", "Copernicus / ECMWF через Open-Meteo · безкоштовний API", "на запит", "Історія станцій, тренди"] },
+      { key: "air_quality", icon: "💨", name: "CAMS Air Quality", url: "https://open-meteo.com/en/docs/air-quality-api",
+        en: ["PM2.5, PM10, NO₂, O₃, SO₂, CO (smoke from fires)", "Copernicus CAMS via Open-Meteo · free API", "every hour", "Stations page, WHO limits"],
+        uk: ["PM2.5, PM10, NO₂, O₃, SO₂, CO (дим від пожеж)", "Copernicus CAMS через Open-Meteo · безкоштовний API", "щогодини", "Сторінка станцій, нормативи ВООЗ"] },
+      { key: "station_weather", icon: "📍", name: "Open-Meteo (stations)", url: "https://open-meteo.com/en/docs",
+        en: ["Hourly temperature, humidity, wind and rain for 6 monitoring stations", "Open-Meteo · free API", "every hour", "Stations page: anomalies, trends, alerts"],
+        uk: ["Погодинні температура, вологість, вітер і опади для 6 станцій моніторингу", "Open-Meteo · безкоштовний API", "щогодини", "Сторінка станцій: аномалії, тренди, сповіщення"] },
+      { key: "shukach", icon: "📰", name: "«Шукач» (Shukach)", url: "https://shukach.pro/",
+        en: ["News from Ukrainian media: full-text Sphinx index + MariaDB database (news, texts, outlets)", "Author's own news-monitoring system · read-only access", "every hour", "Media block, risk +1, news feed"],
+        uk: ["Новини українських медіа: повнотекстовий індекс Sphinx + база MariaDB (новини, тексти, видання)", "Власна система моніторингу новин автора · доступ лише на читання", "щогодини", "Блок ЗМІ, ризик +1, стрічка новин"] },
+      { key: "telegram", icon: "✈️", name: "Telegram: ДСНС, Повітряні сили, ОВА", url: "https://t.me/s/dsns_telegram",
+        en: ["Public posts of 18 official channels; each sentence about a fire is classified (ecosystem / after attack) and geolocated", "Telegram public web preview (t.me/s) · no account", "every 10 min", "Shelling block, risk +1, news feed"],
+        uk: ["Публічні дописи 18 офіційних каналів; кожне речення про пожежу класифікується (екосистема / після атаки) і прив'язується до місця", "Веб-версія Telegram (t.me/s) · без акаунта", "кожні 10 хв", "Блок обстрілів, ризик +1, стрічка новин"] },
+      { key: "air_alerts", icon: "🚨", name: "Повітряні тривоги / Air-raid alerts", url: "https://ubilling.net.ua/aerialalerts/",
+        en: ["Alert on/off for every region → alert periods, hours of alerts in 24 h", "ubilling.net.ua (Vadym Klymenko API) · free JSON", "every 10 min", "Shelling block: ≥ 6 h/24 h → risk +1"],
+        uk: ["Тривога так/ні для кожної області → періоди тривог, години тривог за добу", "ubilling.net.ua (Vadym Klymenko API) · безкоштовний JSON", "кожні 10 хв", "Блок обстрілів: ≥ 6 год/добу → ризик +1"] },
+      { key: "front", icon: "🪖", name: "DeepStateMap", url: "https://deepstatemap.live/",
+        en: ["Occupied and grey-zone territories → front line inside Ukraine", "DeepState (Ukrainian OSINT project) · public map data, attribution", "every 6 h", "Satellite fires within 10 km of the front → risk +1"],
+        uk: ["Окуповані та «сірі» території → лінія фронту всередині України", "DeepState (український OSINT-проєкт) · публічні дані карти, з посиланням", "кожні 6 год", "Супутникові осередки ближче 10 км до фронту → ризик +1"] },
+      { key: "region", icon: "🧭", name: "geoBoundaries + GeoNames", url: "https://www.geoboundaries.org/",
+        en: ["Borders of Ukraine, regions and neighbours; names of towns and villages in Ukrainian", "William & Mary geoLab, GeoNames · open data (CC BY)", "once (build_region.py)", "50-km zone, 408-zone grid, news geolocation"],
+        uk: ["Кордони України, областей і сусідів; назви міст і сіл українською", "William & Mary geoLab, GeoNames · відкриті дані (CC BY)", "один раз (build_region.py)", "Зона 50 км, сітка з 408 зон, геоприв'язка новин"] },
+      { key: "drones", icon: "🚁", name: "EcoWatch PostgreSQL", url: null,
+        en: ["Our own database: risk zones, fires, news, alerts, stations, volunteers, missions, drone reports", "EcoWatch UA server · private", "continuously", "Everything on the site"],
+        uk: ["Власна база: зони ризику, пожежі, новини, сповіщення, станції, волонтери, місії, звіти дронів", "Сервер EcoWatch UA · закрита", "постійно", "Усе на сайті"] },
+    ];
+
+    const SAT_NAMES = { N20: "NOAA-20", N21: "NOAA-21", N: "Suomi NPP", A: "Aqua", T: "Terra" };
+    let SRC_STATE = null;
+
+    function srcStatus(key) {
+      const s = SRC_STATE;
+      if (!s) return `<span class="muted">${esc(t("loading"))}</span>`;
+      const last = (iso) => (iso ? `${esc(t("stLast"))}: ${esc(fmtAgo(iso))}` : "");
+      const ok = (txt) => `<span class="sdot ok"></span>${txt}`;
+      const off = (txt) => `<span class="sdot off"></span>${txt}`;
+      switch (key) {
+        case "firms": {
+          const f = s.firms;
+          const sats = Object.entries(f.by_satellite || {}).map(([k, v]) => `${esc(SAT_NAMES[k] || k || "?")}: ${fmtNum(v)}`).join(", ");
+          return (f.records ? ok : off)(`<b>${fmtNum(f.records)}</b> ${esc(t("stRecords"))} · <b>${fmtNum(f.last_48h)}</b> ${esc(t("st48"))}<br><small>${last(f.last)}${sats ? " · " + sats : ""}</small>`);
+        }
+        case "grid_weather": {
+          const g = s.grid_weather;
+          return (g.zones_with_weather ? ok : off)(`<b>${fmtNum(g.zones_with_weather)}</b> / ${fmtNum(g.zones)} ${esc(t("stZones"))} ${esc(t("stWithWeather"))}<br><small>${last(g.last)}</small>`);
+        }
+        case "era5": return ok(`<small>${esc(t("stOnRequest"))}</small>`);
+        case "air_quality":
+        case "station_weather": {
+          const m = s[key];
+          return (m.records ? ok : off)(`<b>${fmtNum(m.records)}</b> ${esc(t("stRecords"))}<br><small>${last(m.last)}</small>`);
+        }
+        case "shukach": {
+          const n = s.shukach;
+          if (!n.enabled) return off(esc(t("stOff")));
+          return ok(`<b>${fmtNum(n.records)}</b> ${esc(t("stRecords"))} · <b>${fmtNum(n.last_72h)}</b> ${esc(t("st72"))}<br><small>${last(n.last)}</small>`);
+        }
+        case "telegram": {
+          const tg = s.telegram;
+          if (!tg || !tg.enabled) return off(esc(t("stOff")));
+          return ok(`<b>${fmtNum(tg.channels)}</b> ${esc(t("stChannels"))} · <b>${fmtNum(tg.records)}</b> ${esc(t("stReports"))}<br><small>${last(tg.last)}</small>`);
+        }
+        case "air_alerts": {
+          const a = s.air_alerts;
+          if (!a || !a.enabled) return off(esc(t("stOff")));
+          return ok(`<b>${fmtNum(a.active)}</b> ${esc(t("stActiveAlerts"))} · <b>${fmtNum(a.records)}</b> ${esc(t("stPeriods"))}<br><small>${last(a.last)}</small>`);
+        }
+        case "front": {
+          const fr = s.front;
+          if (!fr || !fr.enabled || !fr.last) return off(esc(t("stOff")));
+          return ok(`<b>${fmtNum(fr.hotspots_near)}</b> ${esc(t("stFrontFires"))}<br><small>${esc(t("stUpdated"))}: ${esc(fmtAgo(fr.last))}</small>`);
+        }
+        case "region": return ok(`<b>${fmtNum(s.region.zones)}</b> ${esc(t("stZones"))} · <b>${fmtNum(s.region.places)}</b> ${esc(t("stPlaces"))}<br><small>${esc(t("stStatic"))}</small>`);
+        case "drones": return ok(`<b>${fmtNum(s.drones.volunteers)}</b> ${esc(t("stVolunteers"))} · <b>${fmtNum(s.drones.missions)}</b> ${esc(t("stMissions"))}<br><small>${esc(t("stRisk"))}: ${esc(fmtAgo(s.risk_updated))}</small>`);
+        default: return ok(`<small>${esc(t("stBrowser"))}</small>`);
+      }
+    }
+
+    function renderSources() {
+      const lang = Common.lang === "uk" ? "uk" : "en";
+      $("#src-body").innerHTML = SOURCES.map((src) => {
+        const [what, access, freq, use] = src[lang];
+        const name = src.url ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>` : esc(src.name);
+        return `<tr><td class="src-name">${src.icon} ${name}</td><td>${esc(what)}</td><td>${esc(access)}</td><td>${esc(freq)}</td><td>${esc(use)}</td><td class="src-status">${srcStatus(src.key)}</td></tr>`;
+      }).join("");
+      const s = SRC_STATE;
+      $("#src-summary").innerHTML = s ? [
+        [SOURCES.length, t("sumSources")],
+        [s.firms.last_48h, t("sumHot")],
+        [s.shukach.last_72h, t("sumNews")],
+        [s.air_alerts ? s.air_alerts.active : 0, t("sumAlerts")],
+        [s.grid_weather.zones_with_weather, t("sumZones")],
+      ].map(([v, k]) => `<div class="stat"><div class="v">${fmtNum(v)}</div><div class="k">${esc(k)}</div></div>`).join("") : "";
+    }
+
+    async function loadSources() {
+      try { SRC_STATE = await api("/api/sources"); } catch { SRC_STATE = null; }
+      renderSources();
+    }
+
+    renderNav("about");
+    applyI18n();
+    renderSources();
+    loadSources();
+    Common.onLangChange.push(renderSources);
+    setInterval(loadSources, 5 * 60 * 1000);
+  </script>
+</body>
+</html>

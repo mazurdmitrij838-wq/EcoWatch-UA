@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoWatch UA — Wildfire Risk Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="app">
+  <section class="strip" id="overview"></section>
+
+  <main class="map-layout">
+    <section class="map-main card">
+      <div class="row-between map-tools">
+        <h2 data-i18n="mapTitle"></h2>
+        <div class="controls small">
+          <label><span data-i18n="imageryDate"></span> <input type="date" id="imageryDate"></label>
+          <button id="refreshBtn" class="ghost" data-i18n="refresh"></button>
+        </div>
+      </div>
+      <div id="riskMap"></div>
+      <div class="legend small">
+        <b data-i18n="legendLevel"></b>
+        <span><i class="sw c1"></i><span data-i18n="lvl1"></span></span>
+        <span><i class="sw c2"></i><span data-i18n="lvl2"></span></span>
+        <span><i class="sw c3"></i><span data-i18n="lvl3"></span></span>
+        <span><i class="sw c4"></i><span data-i18n="lvl4"></span></span>
+        <span><i class="sw c5"></i><span data-i18n="lvl5"></span></span>
+        <span><i class="dot fire"></i><span data-i18n="legendFire"></span></span>
+        <span><i class="dot news"></i><span data-i18n="legendNews"></span></span>
+        <span><i class="dot drone"></i><span data-i18n="legendDrone"></span></span>
+        <span><i class="dot mission"></i><span data-i18n="legendMission"></span></span>
+        <span><i class="sw frontline"></i><span data-i18n="legendFront"></span></span>
+        <span><i class="dot front"></i><span data-i18n="legendFrontFire"></span></span>
+        <span><i class="sw alert"></i><span data-i18n="legendAlert"></span></span>
+      </div>
+      <p class="muted small" data-i18n="formula"></p>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h2 data-i18n="regionsTitle"></h2>
+        <div class="table-scroll"><table id="regionsTable"></table></div>
+      </section>
+      <section class="card">
+        <h2 data-i18n="conflictTitle"></h2>
+        <p class="muted small" data-i18n="conflictNote"></p>
+        <div id="alertList" class="alert-list"></div>
+      </section>
+      <section class="card">
+        <div class="row-between">
+          <h2 data-i18n="newsTitle"></h2>
+          <select id="newsFilter" class="small">
+            <option value="" data-i18n="newsAll"></option>
+            <option value="nature" data-i18n="newsNature"></option>
+            <option value="attack" data-i18n="newsAttack"></option>
+          </select>
+        </div>
+        <div id="newsFeed" class="feed"></div>
+      </section>
+      <section class="card">
+        <h2 data-i18n="alertsTitle"></h2>
+        <div id="alertsFeed" class="feed"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="muted small" data-i18n="footer"></footer>
+  <script src="/static/common.js"></script>
+  <script src="/static/map.js"></script>
+</body>
+</html>
